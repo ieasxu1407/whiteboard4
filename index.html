@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>심플 화이트보드</title>
+
+<style>
+
+body{
+margin:0;
+overflow:hidden;
+font-family:sans-serif;
+background:#183b2d;
+}
+
+.toolbar{
+position:fixed;
+top:15px;
+left:50%;
+transform:translateX(-50%);
+display:flex;
+gap:10px;
+padding:12px;
+background:rgba(255,255,255,0.15);
+backdrop-filter:blur(10px);
+border-radius:20px;
+z-index:10;
+}
+
+button,input[type=color]{
+height:45px;
+border:none;
+border-radius:12px;
+padding:0 15px;
+font-size:16px;
+cursor:pointer;
+}
+
+button:hover{
+transform:scale(1.05);
+}
+
+canvas{
+display:block;
+background:#214d3b;
+
+/* 칠판 느낌 */
+background-image:
+repeating-linear-gradient(
+0deg,
+rgba(255,255,255,0.02),
+rgba(255,255,255,0.02) 1px,
+transparent 1px,
+transparent 3px
+);
+
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="toolbar">
+
+<input type="color" id="color" value="#ffffff">
+
+<button id="pen">
+✏️ 그리기
+</button>
+
+<button id="eraser">
+🧽 지우기
+</button>
+
+<button id="clear">
+🗑 모두지우기
+</button>
+
+</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let drawing=false;
+
+let drawColor="#ffffff";
+let eraser=false;
+
+ctx.lineCap="round";
+ctx.lineJoin="round";
+ctx.lineWidth=5;
+
+function getPos(e){
+
+if(e.touches){
+
+return{
+x:e.touches[0].clientX,
+y:e.touches[0].clientY
+};
+
+}
+
+return{
+
+x:e.clientX,
+y:e.clientY
+
+};
+
+}
+
+function start(e){
+
+drawing=true;
+
+const pos=getPos(e);
+
+ctx.beginPath();
+
+ctx.moveTo(pos.x,pos.y);
+
+}
+
+function draw(e){
+
+if(!drawing) return;
+
+e.preventDefault();
+
+const pos=getPos(e);
+
+ctx.strokeStyle=
+eraser?
+"#214d3b":
+drawColor;
+
+ctx.lineTo(pos.x,pos.y);
+
+ctx.stroke();
+
+}
+
+function end(){
+
+drawing=false;
+
+ctx.beginPath();
+
+}
+
+canvas.addEventListener("mousedown",start);
+
+canvas.addEventListener("mousemove",draw);
+
+canvas.addEventListener("mouseup",end);
+
+canvas.addEventListener("mouseout",end);
+
+
+canvas.addEventListener("touchstart",start);
+
+canvas.addEventListener("touchmove",draw,{passive:false});
+
+canvas.addEventListener("touchend",end);
+
+
+document.getElementById("color").addEventListener("change",(e)=>{
+
+drawColor=e.target.value;
+
+eraser=false;
+
+});
+
+
+document.getElementById("pen").onclick=()=>{
+
+eraser=false;
+
+}
+
+document.getElementById("eraser").onclick=()=>{
+
+eraser=true;
+
+}
+
+document.getElementById("clear").onclick=()=>{
+
+ctx.clearRect(
+0,
+0,
+canvas.width,
+canvas.height
+);
+
+}
+
+window.addEventListener("resize",()=>{
+
+let img=ctx.getImageData(
+0,
+0,
+canvas.width,
+canvas.height
+);
+
+canvas.width=window.innerWidth;
+
+canvas.height=window.innerHeight;
+
+ctx.putImageData(img,0,0);
+
+});
+
+</script>
+
+</body>
+</html>
